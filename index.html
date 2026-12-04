@@ -365,9 +365,9 @@
     #pitch .pitch-label { position:absolute; left:18px; bottom:16px; color:#fff; font-weight:700; font-size:1.05rem; }
     #pitch .pitch-cta { display:inline-block; margin-top:14px; color:var(--accent); font-weight:700; font-size:.95rem; text-decoration:none; }
     #pitch .pitch-cta:hover { text-decoration:underline; }
-    #pitch .pitch-video { cursor:pointer; }
+    #pitch button.pitch-poster { width:100%; padding:0; margin:0; font:inherit; color:inherit; cursor:pointer; -webkit-appearance:none; appearance:none; }
     #pitch .pitch-video.playing { cursor:default; }
-    #pitch .pitch-video.playing .pitch-poster { transform:none; background:#000; }
+    #pitch .pitch-frame, #pitch .pitch-video.playing:hover .pitch-poster { transform:none; background:#000; }
     #pitch .pitch-poster iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   </style>
   <div class="wrap">
@@ -376,33 +376,35 @@
       <h2>Who I am in a minute</h2>
     </div>
     <div class="reveal">
-      <!-- Elevator pitch video (YouTube, unlisted). Plays on the page when clicked. To swap videos, change data-video-id and both YouTube URLs. -->
-      <a href="https://youtu.be/e1HDa2lORnA" class="pitch-video" id="pitchVideo" data-video-id="e1HDa2lORnA" target="_blank" rel="noopener" aria-label="Play my elevator pitch video">
-        <div class="pitch-poster">
+      <!-- Elevator pitch video (YouTube, unlisted). Plays on the page when clicked. To swap videos, change data-video-id and the YouTube URL below. -->
+      <div class="pitch-video" id="pitchVideo" data-video-id="e1HDa2lORnA">
+        <button type="button" class="pitch-poster" aria-label="Play my elevator pitch video">
           <svg class="pitch-yt" viewBox="0 0 28 20" aria-hidden="true"><path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z"/></svg>
           <span class="pitch-play" aria-hidden="true">&#9654;</span>
           <span class="pitch-label">Watch my one-minute pitch</span>
-        </div>
-      </a>
+        </button>
+      </div>
       <a href="https://youtu.be/e1HDa2lORnA" class="pitch-cta" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
       <script>
         (function () {
-          var card = document.getElementById('pitchVideo');
-          if (!card) return;
-          card.addEventListener('click', function (e) {
-            if (card.classList.contains('playing')) { e.preventDefault(); return; }
-            e.preventDefault();
-            var id = card.getAttribute('data-video-id');
+          var wrap = document.getElementById('pitchVideo');
+          if (!wrap) return;
+          var btn = wrap.querySelector('.pitch-poster');
+          var id = wrap.getAttribute('data-video-id');
+          btn.addEventListener('click', function () {
+            // YouTube embeds refuse to play from a file opened directly on the computer, so open YouTube instead.
+            if (location.protocol === 'file:') { window.open('https://youtu.be/' + id, '_blank', 'noopener'); return; }
+            var box = document.createElement('div');
+            box.className = 'pitch-poster pitch-frame';
             var frame = document.createElement('iframe');
-            frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&playsinline=1';
             frame.title = 'Michael Yadlosky elevator pitch';
             frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.referrerPolicy = 'strict-origin-when-cross-origin';
             frame.allowFullscreen = true;
-            var poster = card.querySelector('.pitch-poster');
-            poster.innerHTML = '';
-            poster.appendChild(frame);
-            card.classList.add('playing');
-            card.removeAttribute('href');
+            box.appendChild(frame);
+            wrap.replaceChild(box, btn);
+            wrap.classList.add('playing');
           });
         })();
       </script>
