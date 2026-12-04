@@ -351,7 +351,7 @@
   <style>
     #pitch .pitch-video { display:block; max-width:600px; text-decoration:none; }
     #pitch .pitch-poster { position:relative; aspect-ratio:16/9; border-radius:14px; overflow:hidden;
-      background:linear-gradient(135deg,#0f3d2e 0%,#1a7a4f 55%,#27c07f 100%);
+      background:radial-gradient(circle at 75% 20%, rgba(255,255,255,.14) 0%, rgba(255,255,255,0) 55%), linear-gradient(135deg,#0f3d2e 0%,#1a7a4f 55%,#27c07f 100%);
       border:1px solid var(--border); box-shadow:var(--shadow);
       display:flex; align-items:center; justify-content:center; transition:transform .2s ease, box-shadow .2s ease; }
     #pitch .pitch-video:hover .pitch-poster { transform:translateY(-3px); box-shadow:0 16px 40px rgba(0,0,0,.18); }
@@ -359,23 +359,53 @@
       display:flex; align-items:center; justify-content:center; color:#158a57; font-size:26px; padding-left:5px;
       box-shadow:0 6px 20px rgba(0,0,0,.25); transition:transform .2s ease; }
     #pitch .pitch-video:hover .pitch-play { transform:scale(1.08); }
+    #pitch .pitch-yt { position:absolute; top:50%; left:50%; width:190px; height:auto; transform:translate(-50%,-50%);
+      filter:drop-shadow(0 8px 22px rgba(0,0,0,.28)); pointer-events:none; }
+    #pitch .pitch-play { position:relative; z-index:1; }
     #pitch .pitch-label { position:absolute; left:18px; bottom:16px; color:#fff; font-weight:700; font-size:1.05rem; }
-    #pitch .pitch-cta { display:inline-block; margin-top:14px; color:var(--accent); font-weight:700; font-size:.95rem; }
+    #pitch .pitch-cta { display:inline-block; margin-top:14px; color:var(--accent); font-weight:700; font-size:.95rem; text-decoration:none; }
+    #pitch .pitch-cta:hover { text-decoration:underline; }
+    #pitch .pitch-video { cursor:pointer; }
+    #pitch .pitch-video.playing { cursor:default; }
+    #pitch .pitch-video.playing .pitch-poster { transform:none; background:#000; }
+    #pitch .pitch-poster iframe { position:absolute; inset:0; width:100%; height:100%; border:0; }
   </style>
   <div class="wrap">
     <div class="section-head reveal">
       <div class="kicker">Elevator Pitch</div>
-      <h2>Who I am, in about 40 seconds</h2>
+      <h2>Who I am in a minute</h2>
     </div>
     <div class="reveal">
-      <!-- VIDEO LINK GOES HERE: replace href="#" below with the uploaded video URL. The preview is already wired to open it in a new tab. -->
-      <a href="#" class="pitch-video" target="_blank" rel="noopener" aria-label="Play my elevator pitch video">
+      <!-- Elevator pitch video (YouTube, unlisted). Plays on the page when clicked. To swap videos, change data-video-id and both YouTube URLs. -->
+      <a href="https://youtu.be/e1HDa2lORnA" class="pitch-video" id="pitchVideo" data-video-id="e1HDa2lORnA" target="_blank" rel="noopener" aria-label="Play my elevator pitch video">
         <div class="pitch-poster">
+          <svg class="pitch-yt" viewBox="0 0 28 20" aria-hidden="true"><path fill="#FF0000" d="M27.4 3.1A3.5 3.5 0 0 0 24.9.6C22.7 0 14 0 14 0S5.3 0 3.1.6A3.5 3.5 0 0 0 .6 3.1C0 5.3 0 10 0 10s0 4.7.6 6.9a3.5 3.5 0 0 0 2.5 2.5C5.3 20 14 20 14 20s8.7 0 10.9-.6a3.5 3.5 0 0 0 2.5-2.5C28 14.7 28 10 28 10s0-4.7-.6-6.9Z"/></svg>
           <span class="pitch-play" aria-hidden="true">&#9654;</span>
-          <span class="pitch-label">Watch my 40-second pitch</span>
+          <span class="pitch-label">Watch my one-minute pitch</span>
         </div>
-        <span class="pitch-cta">Play the video &#8599;</span>
       </a>
+      <a href="https://youtu.be/e1HDa2lORnA" class="pitch-cta" target="_blank" rel="noopener">Open on YouTube &#8599;</a>
+      <script>
+        (function () {
+          var card = document.getElementById('pitchVideo');
+          if (!card) return;
+          card.addEventListener('click', function (e) {
+            if (card.classList.contains('playing')) { e.preventDefault(); return; }
+            e.preventDefault();
+            var id = card.getAttribute('data-video-id');
+            var frame = document.createElement('iframe');
+            frame.src = 'https://www.youtube-nocookie.com/embed/' + id + '?autoplay=1&rel=0&modestbranding=1&playsinline=1';
+            frame.title = 'Michael Yadlosky elevator pitch';
+            frame.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+            frame.allowFullscreen = true;
+            var poster = card.querySelector('.pitch-poster');
+            poster.innerHTML = '';
+            poster.appendChild(frame);
+            card.classList.add('playing');
+            card.removeAttribute('href');
+          });
+        })();
+      </script>
     </div>
   </div>
 </section>
